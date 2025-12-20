@@ -3,6 +3,7 @@ import '../models/pnode.dart';
 
 class Database {
   final Endpoint endpoint;
+  final bool requireSsl;
   Connection? _connection;
 
   Database({
@@ -11,6 +12,7 @@ class Database {
     required String database,
     required String username,
     required String password,
+    this.requireSsl = false,
   }) : endpoint = Endpoint(
           host: host,
           port: port,
@@ -40,8 +42,8 @@ class Database {
   Future<void> connect() async {
     _connection = await Connection.open(
       endpoint,
-      settings: const ConnectionSettings(
-        sslMode: SslMode.require,
+      settings: ConnectionSettings(
+        sslMode: requireSsl ? SslMode.require : SslMode.disable,
       ),
     );
     await _initializeSchema();
@@ -69,8 +71,8 @@ class Database {
     print('[Database] Opening new connection...');
     _connection = await Connection.open(
       endpoint,
-      settings: const ConnectionSettings(
-        sslMode: SslMode.require,
+      settings: ConnectionSettings(
+        sslMode: requireSsl ? SslMode.require : SslMode.disable,
         queryTimeout: const Duration(seconds: 30),
       ),
     );

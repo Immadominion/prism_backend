@@ -38,7 +38,9 @@ Handler middleware(Handler handler) {
           // Parse postgresql://user:pass@host:port/dbname
           final uri = Uri.parse(databaseUrl);
           host = uri.host;
-          port = uri.port == 0 ? 5432 : uri.port; // Default to 5432 if not specified
+          port = uri.port == 0
+              ? 5432
+              : uri.port; // Default to 5432 if not specified
           database = uri.path.substring(1); // Remove leading /
           username = uri.userInfo.split(':')[0];
           password = uri.userInfo.split(':')[1];
@@ -56,12 +58,16 @@ Handler middleware(Handler handler) {
               env['DB_PASSWORD'] ?? Platform.environment['DB_PASSWORD'] ?? '';
         }
 
+        // Require SSL for production (DATABASE_URL set), disable for local dev
+        final requireSsl = databaseUrl != null && databaseUrl.isNotEmpty;
+
         _database = Database(
           host: host,
           port: port,
           database: database,
           username: username,
           password: password,
+          requireSsl: requireSsl,
         );
 
         await _database.connect();
