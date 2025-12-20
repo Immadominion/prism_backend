@@ -47,6 +47,36 @@ class Database {
     await _initializeSchema();
   }
 
+  /// Ensures connection is open, reconnects if necessary
+  Future<void> _ensureConnection() async {
+    if (_connection != null) {
+      // Try to ping the existing connection
+      try {
+        await _connection!.execute('SELECT 1');
+        return; // Connection is alive
+      } catch (e) {
+        print('[Database] Connection lost ($e), will reconnect...');
+        try {
+          await _connection!.close();
+        } catch (_) {
+          // Ignore close errors
+        }
+        _connection = null;
+      }
+    }
+
+    // (Re)connect
+    print('[Database] Opening new connection...');
+    _connection = await Connection.open(
+      endpoint,
+      settings: const ConnectionSettings(
+        sslMode: SslMode.disable,
+        queryTimeout: const Duration(seconds: 30),
+      ),
+    );
+    print('[Database] Connection established.');
+  }
+
   Future<void> _initializeSchema() async {
     await _connection!.execute('''
       CREATE TABLE IF NOT EXISTS pnode_snapshots (
@@ -115,7 +145,7 @@ class Database {
   }
 
   Future<void> insertSnapshot(List<PNode> nodes) async {
-    if (_connection == null) throw Exception('Database not connected');
+    await _ensureConnection();
 
     final values = nodes
         .map(
@@ -159,7 +189,7 @@ class Database {
   static String _escape(String value) => value.replaceAll("'", "''");
 
   Future<List<Map<String, dynamic>>> getLatestSnapshot() async {
-    if (_connection == null) throw Exception('Database not connected');
+    await _ensureConnection();
 
     final since = DateTime.now().toUtc().subtract(const Duration(hours: 24));
 
@@ -251,7 +281,7 @@ class Database {
   }
 
   Future<Map<String, dynamic>> getNetworkStats() async {
-    if (_connection == null) throw Exception('Database not connected');
+    await _ensureConnection();
 
     final result = await _connection!.execute('''
       WITH latest AS (
@@ -325,7 +355,7 @@ class Database {
     String pubkey, {
     Duration? duration,
   }) async {
-    if (_connection == null) throw Exception('Database not connected');
+    await _ensureConnection();
 
     final since = duration != null
         ? DateTime.now().toUtc().subtract(duration)
@@ -379,7 +409,7 @@ class Database {
   }
 
   Future<Map<String, dynamic>> getUptimeStats(String pubkey) async {
-    if (_connection == null) throw Exception('Database not connected');
+    await _ensureConnection();
 
     final since = DateTime.now().toUtc().subtract(const Duration(days: 7));
 
@@ -435,7 +465,7 @@ class Database {
   }
 
   Future<List<Map<String, dynamic>>> getVersionDistribution() async {
-    if (_connection == null) throw Exception('Database not connected');
+    await _ensureConnection();
 
     final result = await _connection!.execute('''
       WITH latest AS (
@@ -459,7 +489,7 @@ class Database {
 
   Future<void> cleanupOldSnapshots(
       {Duration retention = const Duration(days: 30)}) async {
-    if (_connection == null) throw Exception('Database not connected');
+    await _ensureConnection();
 
     final cutoff = DateTime.now().toUtc().subtract(retention);
     await _connection!.execute(

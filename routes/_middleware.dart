@@ -44,11 +44,16 @@ Handler middleware(Handler handler) {
           password = uri.userInfo.split(':')[1];
         } else {
           // Fall back to individual env vars
-          host = env['DB_HOST'] ?? Platform.environment['DB_HOST'] ?? 'localhost';
-          port = int.parse(env['DB_PORT'] ?? Platform.environment['DB_PORT'] ?? '5432');
-          database = env['DB_NAME'] ?? Platform.environment['DB_NAME'] ?? 'prism';
-          username = env['DB_USER'] ?? Platform.environment['DB_USER'] ?? 'postgres';
-          password = env['DB_PASSWORD'] ?? Platform.environment['DB_PASSWORD'] ?? '';
+          host =
+              env['DB_HOST'] ?? Platform.environment['DB_HOST'] ?? 'localhost';
+          port = int.parse(
+              env['DB_PORT'] ?? Platform.environment['DB_PORT'] ?? '5432');
+          database =
+              env['DB_NAME'] ?? Platform.environment['DB_NAME'] ?? 'prism';
+          username =
+              env['DB_USER'] ?? Platform.environment['DB_USER'] ?? 'postgres';
+          password =
+              env['DB_PASSWORD'] ?? Platform.environment['DB_PASSWORD'] ?? '';
         }
 
         _database = Database(

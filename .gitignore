@@ -17,3 +17,17 @@ coverage/
 
 # Environment variables (contains secrets)
 .env
+
+flyway.conf
+.env.local
+.env.production
+.env.development
+.env.test
+
+fly.toml
+.prismrc
+.prism_backendrc
+.prism_frontendrc
+.prism_mobile_rc
+.prism_workspace_rc
+.prismignore
