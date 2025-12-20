@@ -35,10 +35,10 @@ Handler middleware(Handler handler) {
         int port;
 
         if (databaseUrl != null && databaseUrl.isNotEmpty) {
-          // Parse postgres://user:pass@host:port/dbname
+          // Parse postgresql://user:pass@host:port/dbname
           final uri = Uri.parse(databaseUrl);
           host = uri.host;
-          port = uri.port;
+          port = uri.port == 0 ? 5432 : uri.port; // Default to 5432 if not specified
           database = uri.path.substring(1); // Remove leading /
           username = uri.userInfo.split(':')[0];
           password = uri.userInfo.split(':')[1];

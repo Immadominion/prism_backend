@@ -41,7 +41,7 @@ class Database {
     _connection = await Connection.open(
       endpoint,
       settings: const ConnectionSettings(
-        sslMode: SslMode.disable,
+        sslMode: SslMode.require,
       ),
     );
     await _initializeSchema();
@@ -70,7 +70,7 @@ class Database {
     _connection = await Connection.open(
       endpoint,
       settings: const ConnectionSettings(
-        sslMode: SslMode.disable,
+        sslMode: SslMode.require,
         queryTimeout: const Duration(seconds: 30),
       ),
     );
