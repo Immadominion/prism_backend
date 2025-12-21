@@ -151,8 +151,7 @@ Provide a brief, insightful response (2 paragraphs max):''';
         }
       } catch (e) {
         print('[AI Backend] Gemini error: $e');
-        if (e.toString().contains('429') ||
-            e.toString().contains('quota')) {
+        if (e.toString().contains('429') || e.toString().contains('quota')) {
           return Response(
             statusCode: 429,
             headers: {'Access-Control-Allow-Origin': '*'},
@@ -182,4 +181,3 @@ Provide a brief, insightful response (2 paragraphs max):''';
     );
   }
 }
-
